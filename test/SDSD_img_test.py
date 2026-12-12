@@ -84,6 +84,7 @@ def eval_images(enhanced_root, gt_root, TEST_PREFIXES):
             enh_np = np.array(enh_img)
             enh_np = normalization(enh_np)
             gt_np = cv2.resize(gt_img, (960, 512))
+            gt_np = cv2.cvtColor(gt_np, cv2.COLOR_BGR2RGB)
             gt_np = normalization(gt_np)
 
             # PSNR / SSIM / LOE
@@ -124,7 +125,7 @@ else:
     TEST_PREFIXES = ['MVI_1003', 'MVI_0975_2', 'MVI_0997', 'MVI_1026_2',
                      'MVI_0898_2', 'MVI_1001', 'MVI_0928_2', 'MVI_0906', 'MVI_0898',
                      'MVI_0928', 'MVI_1032_2', 'MVI_1030_2', 'MVI_0906_2', 'MVI_1026',
-                     'MVI_0997_2', 'MVI_1030', 'MVI_1003_2', 'MVI_0975', 'MVI_1 032',
+                     'MVI_0997_2', 'MVI_1030', 'MVI_1003_2', 'MVI_0975', 'MVI_1032',
                      'MVI_1001_2']
 
 # 设置增强结果路径和 GT 图像路径（均为 PNG / JPG 格式图像）
