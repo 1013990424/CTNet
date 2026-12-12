@@ -11,6 +11,8 @@ import cv2
 from torchvision import transforms
 from scipy.ndimage import maximum_filter
 
+DEVICE = 'cuda:1' if torch.cuda.is_available() else 'cpu'
+
 def get_local_max(image: np.ndarray, win: int = 7) -> np.ndarray:
     return maximum_filter(image, size=(2 * win + 1, 2 * win + 1), mode='reflect')
 
@@ -60,9 +62,9 @@ TEST_IDS = set([
 ])
 # ---------------- 模型初始化 ----------------
 model = Net(num_blocks=[2, 2, 4], dim=48)
-model_path = '../output/SID.pth'
+model_path = './output/SID.pth'
 model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')), strict=True)
-model = model.cuda()
+model = model.to(DEVICE)
 model.eval()
 
 print("模型加载完成。")
@@ -108,7 +110,7 @@ def SDSD_eval(input_root, gt_root, output_root, TEST_PREFIXES):
             img = cv2.resize(img, (960, 512))
             img = normalization(img)
 
-            img_tensor = torch.from_numpy(np.moveaxis(img, -1, 0)).float().unsqueeze(0).cuda()
+            img_tensor = torch.from_numpy(np.moveaxis(img, -1, 0)).float().unsqueeze(0).to(DEVICE)
 
             with torch.no_grad():
                 _, output = model(img_tensor)
@@ -116,8 +118,11 @@ def SDSD_eval(input_root, gt_root, output_root, TEST_PREFIXES):
                 output_img = np.moveaxis(output, 0, -1)
 
             output_uint8 = (output_img * 255).astype(np.uint8)
-            save_name = img_name.split('.')[0] + '.png'
-            Image.fromarray(output_uint8).save(os.path.join(output_folder, save_name))
+            output_uint8 = cv2.cvtColor(output_uint8, cv2.COLOR_BGR2RGB)
+            save_name = img_name.replace('.npy', '.png')
+            Image.fromarray(output_uint8).save(
+                os.path.join(output_folder, save_name)
+            )
 
             # 读取并裁剪 GT 图像
             gt_img = np.load(gt_path)
