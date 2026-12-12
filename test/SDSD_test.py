@@ -49,7 +49,7 @@ def compute_loe_matlab_style(input_img: np.ndarray, enhanced_img: np.ndarray) ->
 
     return np.mean(LOE)
 
-SDSD_type = 'outdoor'
+SDSD_type = 'indoor'
 if SDSD_type == 'indoor':
     TEST_PREFIXES = [
         'pair21', 'pair4', 'pair11_2', 'pair1', 'pair9_2',
@@ -63,7 +63,7 @@ else:
                      'MVI_1001_2']
 # ---------------- 模型初始化 ----------------
 model = Net(num_blocks=[2, 2, 4], dim=48)
-model_path = '../output/SDSD_' + SDSD_type + '.pth'
+model_path = './output/SDSD_' + SDSD_type + '.pth'
 model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')), strict=True)
 model = model.cuda()
 model.eval()
@@ -117,6 +117,7 @@ def SDSD_eval(input_root, gt_root, output_root, TEST_PREFIXES):
                 output_img = np.moveaxis(output, 0, -1)
 
             output_uint8 = (output_img * 255).astype(np.uint8)
+            output_uint8 = cv2.cvtColor(output_uint8, cv2.COLOR_BGR2RGB)
             save_name = img_name.split('.')[0] + '.png'
             Image.fromarray(output_uint8).save(os.path.join(output_folder, save_name))
 
