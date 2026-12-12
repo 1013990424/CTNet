@@ -85,6 +85,7 @@ def eval_images(enhanced_root, gt_root, TEST_PREFIXES):
             enh_np = np.array(enh_img)
             enh_np = normalization(enh_np)
             gt_np = cv2.resize(gt_img, (960, 512))
+            gt_np = cv2.cvtColor(gt_np, cv2.COLOR_BGR2RGB)
             gt_np = normalization(gt_np)
 
             # PSNR / SSIM / LOE
